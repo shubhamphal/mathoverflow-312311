@@ -1,0 +1,450 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\balpha}{\boldsymbol{\alpha}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\coker}{\mathrm{coker}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\soc}{\mathrm{soc}}
+\newcommand{\idim}{\mathrm{idim}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\mathsf{T}}
+\newcommand{\Span}{\mathrm{span}}
+\newcommand{\Ein}{E_{\mathrm{in}}}
+\newcommand{\Eout}{E_{\mathrm{out}}}
+\newcommand{\lu}{\_\allowbreak}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Periodic Syzygies of the Dual and Cosyzygies of an Algebra]{Asymmetry Between Periodic Syzygies of the Dual and Cosyzygies of a Finite-Dimensional Algebra}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 16G10, 16E05; Secondary 16G20, 18G10}
+\keywords{Finite-dimensional algebra, syzygy, cosyzygy, projective cover, injective envelope, radical-square-zero quiver algebra, Gorenstein symmetry conjecture}
+
+\begin{document}
+
+\begin{abstract}
+Let $A$ be a finite-dimensional associative unital algebra over a field~$K$, and let $D(A) = \Hom_K(A, K)$ be the left $A$-module induced by right multiplication on~$A$. Using projective covers and injective envelopes in the category of left $A$-modules, denote by $\Omega^i(M)$ the $i$-th syzygy and by $\Omega^{-i}(M)$ the $i$-th cosyzygy of a left $A$-module~$M$. Resolving in the negative all three open questions posed by Mare (MathOverflow question~312311, 2018), we show that periodicity of the syzygies of $D(A)$ neither implies periodicity of the cosyzygies of the left regular module~$A$ nor forces equality of $K$-vector-space dimensions when both sequences have period~$1$. First, over every field~$K$, we construct a $5$-dimensional connected basic split radical-square-zero $K$-algebra $A_5(K)$ (of minimum possible dimension) satisfying $\Omega^m(D(A_5(K))) \cong S_0^{\oplus 6}$ of dimension~$6$ for every $m \ge 1$, so that $\Omega^1(D(A_5(K))) \cong \Omega^{1+k}(D(A_5(K)))$ for every $k \ge 1$, whereas $\Omega^{-1}(A_5(K)) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 5}$ has dimension~$7$ and $\Omega^{-m}(A_5(K)) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 4}$ has dimension~$6$ for every $m \ge 2$; in particular, $\Omega^{-1}(A_5(K)) \not\cong \Omega^{-(1+k)}(A_5(K))$ for every $k \ge 1$. Second, over every field~$K$, we construct a $6$-dimensional connected basic split radical-square-zero $K$-algebra $A_6(K)$ such that for every $i \ge 1$, both $\Omega^i(D(A_6(K))) \cong \Omega^{i+1}(D(A_6(K)))$ and $\Omega^{-i}(A_6(K)) \cong \Omega^{-(i+1)}(A_6(K))$ hold simultaneously, yet $\dim_K \Omega^{-i}(A_6(K)) = 4 \ne 6 = \dim_K \Omega^i(D(A_6(K)))$. Both constructions follow from a general closed-form syzygy and cosyzygy calculus for basic split radical-square-zero quiver algebras, and all results are formalized and verified across arbitrary universe levels in Lean~4 over Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and problem statement}
+Let $K$ be a field and let $A$ be a finite-dimensional unital associative $K$-algebra. All modules considered in this paper are left $A$-modules unless stated otherwise. The standard $K$-linear duality $D(-) = \Hom_K(-, K)$ maps the right regular module $A_A$ to the left injective cogenerator $D(A) = \Hom_K(A, K)$ equipped with the left $A$-action
+\begin{equation}\label{eq:dual-action}
+  (a \cdot \varphi)(x) := \varphi(x a) \qquad (a, x \in A,\; \varphi \in \Hom_K(A, K)).
+\end{equation}
+Because $A$ is semiperfect (indeed left and right Artinian), every finitely generated left $A$-module~$M$ admits a \emph{projective cover} $f : P \twoheadrightarrow M$ in the sense of Bass~\cite{Bas60}---meaning that $P$ is projective, $f$ is surjective, and $\ker f$ is superfluous in~$P$ ($S + \ker f = P$ implies $S = P$ for every submodule $S \le P$)---and an \emph{injective envelope} $\iota : M \hookrightarrow I$ in the sense of Eckmann and Sch\"opf~\cite{ES53}---meaning that $I$ is injective, $\iota$ is injective, and $\im\,\iota$ is essential in~$I$ ($S \cap \im\,\iota = 0$ implies $S = 0$ for every submodule $S \le I$). Both are unique up to isomorphism, so one defines inductively the syzygies $\Omega^i(M)$ and cosyzygies $\Omega^{-i}(M)$ by setting $\Omega^0(M) := M =: \Omega^{-0}(M)$ and, for every integer $i \ge 0$,
+\begin{equation}\label{eq:syz-def}
+  \Omega^{i+1}(M) := \Omega^i(\ker f), \qquad \Omega^{-(i+1)}(M) := \Omega^{-i}(I / \im\,\iota),
+\end{equation}
+where $f : P \twoheadrightarrow M$ is a projective cover and $\iota : M \hookrightarrow I$ is an injective envelope (see Auslander and Bridger~\cite{AB69} and Auslander, Reiten, and Smal\o{} \cite[Chapters~I and~IV]{ARS95}).
+
+Under the contravariant equivalence $D : A\text{-}\mathrm{mod} \xrightarrow{\sim} A^{\op}\text{-}\mathrm{mod}$, injective envelopes of finitely generated left $A$-modules correspond to projective covers of finitely generated left $A^{\op}$-modules, giving the canonical left $A^{\op}$-module isomorphism
+\[
+  D(\Omega_A^{-i}(A)) \cong \Omega_{A^{\op}}^i(D(A^{\op})) \qquad (i \ge 0)
+\]
+and hence $\dim_K \Omega_A^{-i}(A) = \dim_K \Omega_{A^{\op}}^i(D(A^{\op}))$ \cite[Chapter~II]{ARS95}. Comparing the syzygy sequence $(\Omega^i(D(A)))_{i \ge 1}$ with the cosyzygy sequence $(\Omega^{-i}(A))_{i \ge 1}$ therefore directly probes left--right homological symmetry between $A$ and~$A^{\op}$. Specifically, the projective dimension of ${}_A D(A)$ equals the right self-injective dimension $\idim(A_A)$, with $\idim(A_A) \le r$ if and only if $\Omega^{r+1}(D(A)) = 0$, whereas the left self-injective dimension $\idim({}_A A)$ satisfies $\idim({}_A A) \le r$ if and only if $\Omega^{-(r+1)}(A) = 0$ (cf.~\cite{Bas63}, \cite[Chapter~VII]{BR07}, and~\cite{Che08}). The \emph{Gorenstein symmetry conjecture} (\cite[p.~410]{ARS95}, \cite{BR07}) predicts that $\idim({}_A A) < \infty$ if and only if $\idim(A_A) < \infty$ (equivalently, $\idim({}_A A) = \idim(A_A)$); related left--right asymmetries for semi-Gorenstein-projective modules were established by Ringel and Zhang~\cite{RZ20}. Observe that $\idim(A_A) \le r$ implies $\Omega^i(D(A)) = 0 = \Omega^{i+1}(D(A))$ for $i = r + 1$; if such stationarity implied $\Omega^{-i}(A) \cong \Omega^{-(i+1)}(A)$ together with $\dim_K \Omega^{-i}(A) = \dim_K \Omega^i(D(A)) = 0$, then $\idim({}_A A) \le r$ and the Gorenstein symmetry conjecture would follow immediately.
+
+Motivated by this connection with the Gorenstein symmetry conjecture, Mare~\cite{Mar18} posed three questions in~2018 for a finite-dimensional algebra~$A$ over a field~$K$ and integers $i \ge 1$ and $k \ge 1$:
+\begin{enumerate}[label=\textup{(Q\arabic*)},leftmargin=2.6em]
+\item\label{q:1} Does $\Omega^i(D(A)) \cong \Omega^{i+1}(D(A))$ imply $\Omega^{-i}(A) \cong \Omega^{-(i+1)}(A)$?
+\item\label{q:2} Assuming both $\Omega^i(D(A)) \cong \Omega^{i+1}(D(A))$ and $\Omega^{-i}(A) \cong \Omega^{-(i+1)}(A)$, does $\dim_K \Omega^{-i}(A) = \dim_K \Omega^i(D(A))$ hold?
+\item\label{q:3} More generally, does $\Omega^i(D(A)) \cong \Omega^{i+k}(D(A))$ imply $\Omega^{-i}(A) \cong \Omega^{-(i+k)}(A)$?
+\end{enumerate}
+
+\subsection{Main results}
+We resolve all three questions \ref{q:1}, \ref{q:2}, and~\ref{q:3} in the negative over every field~$K$, regardless of characteristic or cardinality (and in every type universe in our Lean~4 formalization).
+
+\begin{theorem}[Five-dimensional counterexample for all periods; \leandecl{counterexample\lu{}all\lu{}periods}{2097}]\label{thm:A5}
+Let $K$ be any field. There exists a $5$-dimensional connected basic split radical-square-zero $K$-algebra $A_5(K)$ with simple left modules $S_0, S_1$ (each of $K$-dimension~$1$) such that:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $m \ge 1$, the module $\Omega^m(D(A_5(K))) \cong S_0^{\oplus 6}$ has $K$-dimension~$6$; in particular, $\Omega^1(D(A_5(K))) \cong \Omega^{1+k}(D(A_5(K)))$ for every integer $k \ge 1$.
+\item The first cosyzygy is $\Omega^{-1}(A_5(K)) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 5}$ of dimension~$7$, whereas for every $k \ge 1$ the $(1 + k)$-th cosyzygy is $\Omega^{-(1+k)}(A_5(K)) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 4}$ of dimension~$6$.
+\item Hence, for every $k \ge 1$ and any left $A_5(K)$-modules $P$ and~$Q$ realizing $\Omega^{-1}(A_5(K))$ and $\Omega^{-(1+k)}(A_5(K))$, one has $P \not\cong Q$ and $\dim_K P = 7 \ne 6 = \dim_K \Omega^1(D(A_5(K)))$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:A5} simultaneously refutes \ref{q:1} (at $i = k = 1$) and \ref{q:3} (at $i = 1$, for every period $k \ge 1$). Specializing to $K = \Q$ (lifted to an arbitrary universe~$u$) yields the unconditional negative resolution of~\cite{Mar18}.
+
+\begin{corollary}[Disproof of Mare's syzygy questions; \leandecl{not\lu{}mathoverflow\lu{}312311}{2185}]\label{cor:main}
+It is not the case that for every field~$K$, every finite-dimensional $K$-algebra~$A$, and all integers $i, k \ge 1$, an isomorphism $\Omega^i(D(A)) \cong \Omega^{i+k}(D(A))$ implies $\Omega^{-i}(A) \cong \Omega^{-(i+k)}(A)$ and (when $k = 1$) $\dim_K \Omega^{-i}(A) = \dim_K \Omega^i(D(A))$.
+\end{corollary}
+
+For $A_5(K)$ and $i \ge 2$, both sequences stabilize with period~$1$ and equal dimensions, namely $\dim_K S_0^{\oplus 6} = 6 = \dim_K(S_0^{\oplus 2} \oplus S_1^{\oplus 4})$. Our second main theorem refutes~\ref{q:2} under its full two-sided period-$1$ hypothesis, uniformly for every index $i \ge 1$.
+
+\begin{theorem}[Six-dimensional counterexample; \leandecl{counterexample\lu{} dimension\lu{} all\lu{} indices}{2143}]\label{thm:A6}
+Let $K$ be any field. There exists a $6$-dimensional connected basic split radical-square-zero $K$-algebra $A_6(K)$ with simple left modules $S_0, S_1, S_2$ (each of $K$-dimension~$1$) such that:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every integer $i \ge 1$, one has $\Omega^i(D(A_6(K))) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 2} \oplus S_2^{\oplus 2}$, giving period-$1$ stationarity $\Omega^i(D(A_6(K))) \cong \Omega^{i+1}(D(A_6(K)))$ and $\dim_K \Omega^i(D(A_6(K))) = 6$.
+\item For every integer $i \ge 1$, one has $\Omega^{-i}(A_6(K)) \cong S_2^{\oplus 4}$, giving $\Omega^{-i}(A_6(K)) \cong \Omega^{-(i+1)}(A_6(K))$ and $\dim_K \Omega^{-i}(A_6(K)) = 4$.
+\item Hence, for every $i \ge 1$ and any left $A_6(K)$-modules $U$ and~$P$ realizing $\Omega^i(D(A_6(K)))$ and $\Omega^{-i}(A_6(K))$, one has $\dim_K P = 4 \ne 6 = \dim_K U$.
+\end{enumerate}
+\end{theorem}
+
+Both $A_5(K)$ and $A_6(K)$ have infinite left and right self-injective dimension (owing to the single loop making the corresponding simple module $\Omega$-periodic of period~$1$), so neither violates the Gorenstein symmetry conjecture; rather, they show that nonzero stationary syzygies of $D(A)$ do not share the left--right symmetry predicted for vanishing syzygies.
+
+\subsection{Structural origin of the asymmetry}
+Let $Q = (V, E, s, t)$ be a finite quiver with adjacency matrix $M \in \Z_{\ge 0}^{V \times V}$, $M_{u, w} := |\{e \in E \mid s(e) = u,\; t(e) = w\}|$, and radical-square-zero path algebra $A = A_K(Q) \cong KQ / J^2$. Because $J^2 = 0$, every submodule of the radical of a projective left $A$-module and every quotient of an injective left $A$-module by its socle is semisimple. Hence $\Omega^m(D(A))$ and $\Omega^{-m}(A)$ are semisimple for all $m \ge 1$ and are encoded by their multiplicity row vectors in~$\Z_{\ge 0}^V$. By Proposition~\ref{prop:calc}, advancing from $m$ to $m + 1$ acts linearly by right multiplication by~$M$ on syzygies and by~$M^{\tr}$ on cosyzygies, whereas the initial vectors at $m = 1$ are governed by the quadratic matrices $M^{\tr} M - I$ (with a correction at vertices $v$ with $\Ein(v) = \emptyset$, where $I_v \cong S_v$) and $M M^{\tr} - I$ (with a correction at vertices $u$ with $\Eout(u) = \emptyset$, where $P_u \cong S_u$):
+\begin{itemize}[leftmargin=1.8em]
+\item For $Q_5$, $M = \bigl(\begin{smallmatrix} 1 & 0 \\ 2 & 0 \end{smallmatrix}\bigr)$ has spectrum $\{1, 0\}$. The initial syzygy vector $(6, 0)$ of $\Omega^1(D(A_5))$ already lies in the left $1$-eigenspace $\Span\{(1, 0)\}$ of~$M$ and stays constant for all $m \ge 1$. The initial cosyzygy vector $(2, 5)$ of $\Omega^{-1}(A_5)$, however, decomposes as $(2, 4) + (0, 1)$, carrying a transient component $(0, 1) \in \ker(M^{\tr})$ from the simple injective $I_1 \cong S_1$ that is annihilated at $m = 2$, leaving $(2, 4) \in \Span\{(1, 2)\}$ for all $m \ge 2$.
+\item For $Q_6$, $M = \bigl(\begin{smallmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{smallmatrix}\bigr)$ is idempotent with left $1$-eigenvector $(1, 1, 1)$ (coordinate sum~$3$) and right $1$-eigenvector $(0, 0, 1)^{\tr}$ (coordinate sum~$1$). The initial vectors $(2, 2, 2)$ of $\Omega^1(D(A_6))$ and $(0, 0, 4)$ of $\Omega^{-1}(A_6)$ are simultaneously fixed by $M$ and~$M^{\tr}$ from $i = 1$ onward, yet have unequal total dimensions $6$ and~$4$.
+\end{itemize}
+
+\section{Homological Preliminaries and Radical-Square-Zero Calculus}\label{sec:calc}
+
+\subsection{Projectivity, injectivity of the regular dual, and uniqueness}
+We first record the general module-theoretic lemmas proved in Section~1 of the file \texttt{Mathoverflow312311.lean}, working in an arbitrary universe over any unital ring~$A$ (or $K$-algebra~$A$) without appealing to external existence theorems for projective covers or injective envelopes. Throughout, projective covers and injective envelopes are given by \leandecl{IsProjectiveCover}{86} and \leandecl{IsInjectiveEnvelope}{93}, syzygies, cosyzygies, and $K$-dimensions by \leandecl{IsSyzygy}{99}, \leandecl{IsCosyzygy}{108}, and \leandecl{vectorDimension}{116}, with $D(A)$ given by \leandecl{dualAction}{68} and \leandecl{regularDual}{80}.
+
+\begin{lemma}[Projectivity and injectivity of $D(A)$; \leandecl{projective\lu{}self}{126}, \leandecl{projective\lu{}pi}{151}, \leandecl{injective\lu{}regularDual}{205}, and \leandecl{injective\lu{}pi}{250}]\label{lem:proj-inj}
+Let $A$ be a unital ring.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The left regular module ${}_A A$ is projective; every retract of a projective left $A$-module is projective; and every finite product $\prod_{j \in \cJ} P_j$ of projective left $A$-modules is projective.
+\item If $K$ is a field and $A$ is a $K$-algebra, then the left $A$-module $D(A) = \Hom_K(A, K)$ with action~\eqref{eq:dual-action} is injective. Every retract of an injective left $A$-module is injective, and every product $\prod_{j \in \cJ} I_j$ of injective left $A$-modules is injective.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Given a surjective $A$-linear map $e : E \twoheadrightarrow X$ and an $A$-linear map $f : A \to X$, pick $y \in E$ with $e(y) = f(1)$; then $f'(a) := a y$ is $A$-linear and satisfies $e(f'(a)) = a e(y) = a f(1) = f(a)$. Closure under retracts (\leandecl{projective\lu{}of\lu{}retract}{138}) is immediate by composition. For a finite product $P = \prod_{j \in \cJ} P_j$ with canonical coordinate inclusions $\sigma_j : P_j \to P$, lift each $f \circ \sigma_j$ to $g_j : P_j \to E$ with $e \circ g_j = f \circ \sigma_j$ and set $f'(q) := \sum_{j \in \cJ} g_j(q_j)$; then $e(f'(q)) = \sum_{j \in \cJ} f(\sigma_j(q_j)) = f(q)$.
+
+(2) Let $f : X \hookrightarrow Y$ be an injective $A$-linear map and $g : X \to D(A)$ an $A$-linear map. Restricting scalars along the algebra unit $K \to A$, the injective $K$-linear map~$f$ admits a $K$-linear retraction $r : Y \to X$ with $r \circ f = \id_X$ (\leandecl{exists\lu{}linear\lu{}retraction}{175}). Define $\psi : Y \to K$ by $\psi(y) := g(r(y))(1)$. Then $\psi$ is additive and satisfies, for all $c \in K$ and $y \in Y$,
+\[
+  \psi(c y) = g(c\,r(y))(1) = (c \cdot g(r(y)))(1) = g(r(y))(1 \cdot c) = c\,g(r(y))(1) = c\,\psi(y).
+\]
+For each $y \in Y$, define $h(y) : A \to K$ by $h(y)(a) := \psi(a y)$. Then $h(y)$ is $K$-linear since $(c a) y = c(a y)$, and $h : Y \to D(A)$ is $A$-linear since
+\[
+  h(b y)(a) = \psi(a(b y)) = \psi((a b) y) = h(y)(a b) = (b \cdot h(y))(a) \qquad (a, b \in A,\; y \in Y).
+\]
+Finally, for all $x \in X$ and $a \in A$,
+\[
+  h(f(x))(a) = \psi(a f(x)) = \psi(f(a x)) = g(r(f(a x)))(1) = g(a x)(1) = (a \cdot g(x))(1) = g(x)(a),
+\]
+so $h \circ f = g$. Closure of injectivity under retracts and arbitrary products follows by composing with coordinate projections.
+\end{proof}
+
+\begin{lemma}[Uniqueness of syzygies and cosyzygies; \leandecl{isSyzygy\lu{}unique}{385}, \leandecl{isCosyzygy\lu{}unique}{424}, and \leandecl{vectorDimension\lu{}eq\lu{}of\lu{}iso}{432}]\label{lem:unique}
+Let $A$ be a unital ring and $M$ a left $A$-module.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $f_1 : P_1 \twoheadrightarrow M$ and $f_2 : P_2 \twoheadrightarrow M$ are projective covers, then $\ker f_1 \cong \ker f_2$. By induction on $m \ge 0$, any two realizations of $\Omega^m(M)$ are isomorphic as left $A$-modules.
+\item If $f_1 : M \hookrightarrow I_1$ and $f_2 : M \hookrightarrow I_2$ are injective envelopes, then $I_1 / \im\,f_1 \cong I_2 / \im\,f_2$. By induction on $m \ge 0$, any two realizations of $\Omega^{-m}(M)$ are isomorphic as left $A$-modules.
+\item If $A$ is a $K$-algebra over a field~$K$, then isomorphic left $A$-modules have the same $K$-vector-space dimension.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By projectivity of~$P_1$ and surjectivity of~$f_2$, choose $g : P_1 \to P_2$ with $f_2 \circ g = f_1$. Given $y \in P_2$, choose $x \in P_1$ with $f_1(x) = f_2(y)$; then $y = g(x) + (y - g(x)) \in \im\,g + \ker f_2$, so $\im\,g + \ker f_2 = P_2$ and superfluousness of $\ker f_2$ forces $\im\,g = P_2$. By projectivity of~$P_2$, choose $s : P_2 \to P_1$ with $g \circ s = \id_{P_2}$. For any $x \in P_1$, $f_1(x - s(g(x))) = f_1(x) - f_2(g(s(g(x)))) = 0$, so $\im\,s + \ker f_1 = P_1$ and superfluousness of $\ker f_1$ implies that $s$ is surjective. Since $g \circ s = \id_{P_2}$, $g$ is also injective; thus $g : P_1 \xrightarrow{\sim} P_2$ is an isomorphism satisfying $f_2 \circ g = f_1$ and restricts to $\ker f_1 \xrightarrow{\sim} \ker f_2$ (\leandecl{ker\lu{}iso\lu{}of\lu{}isProjectiveCover}{268}). Because postcomposing with an isomorphism $M_1 \xrightarrow{\sim} M_2$ preserves projective covers and their kernels (\leandecl{isSyzygy\lu{}congr\lu{}left}{353}), induction on~$m$ gives uniqueness of $\Omega^m(M)$.
+
+(2) Dually, by injectivity of~$I_2$ and injectivity of~$f_1$, choose $g : I_1 \to I_2$ with $g \circ f_1 = f_2$. If $x = f_1(m) \in \ker g \cap \im\,f_1$, then $f_2(m) = g(f_1(m)) = 0$, giving $m = 0$ and $x = 0$; hence $\ker g = 0$ by essentiality of $\im\,f_1$. By injectivity of~$I_1$, choose $r : I_2 \to I_1$ with $r \circ g = \id_{I_1}$. If $y = f_2(m) \in \ker r \cap \im\,f_2$, then $f_1(m) = r(g(f_1(m))) = r(f_2(m)) = 0$, giving $m = 0$ and $y = 0$; hence $\ker r = 0$ by essentiality of $\im\,f_2$. For any $y \in I_2$, $r(g(r(y))) = r(y)$ implies $g(r(y)) = y$ by injectivity of~$r$. Thus $g : I_1 \xrightarrow{\sim} I_2$ is an isomorphism mapping $\im\,f_1$ onto $\im\,f_2$ and inducing $I_1 / \im\,f_1 \xrightarrow{\sim} I_2 / \im\,f_2$ (\leandecl{coker\lu{}iso\lu{}of\lu{}isInjectiveEnvelope}{312}). Precomposing with isomorphisms (\leandecl{isCosyzygy\lu{}congr\lu{}left}{393}) and induction on~$m$ yield uniqueness of $\Omega^{-m}(M)$.
+
+(3) Restricting scalars along $K \to A$ converts an $A$-linear isomorphism into a $K$-linear equivalence, preserving $\dim_K$ (\leandecl{finrank\lu{}eq\lu{}of\lu{}bijection}{190}).
+\end{proof}
+
+\begin{lemma}[Finite products; \leandecl{isSyzygy\lu{}one\lu{}pi}{541} and \leandecl{isCosyzygy\lu{}one\lu{}pi}{623}]\label{lem:pi}
+Let $A$ be a unital ring and let $\cJ$ be a finite index set.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $f_j : P_j \twoheadrightarrow M_j$ is a projective cover for each $j \in \cJ$, then the coordinatewise morphism $F = \prod_{j \in \cJ} f_j : \prod_{j \in \cJ} P_j \twoheadrightarrow \prod_{j \in \cJ} M_j$ is a projective cover with $\ker F \cong \prod_{j \in \cJ} \ker f_j$. Hence if $N_j$ realizes $\Omega^1(M_j)$ for each $j \in \cJ$, then $\prod_{j \in \cJ} N_j$ realizes $\Omega^1(\prod_{j \in \cJ} M_j)$.
+\item If $f_j : M_j \hookrightarrow I_j$ is an injective envelope for each $j \in \cJ$, then $F = \prod_{j \in \cJ} f_j : \prod_{j \in \cJ} M_j \hookrightarrow \prod_{j \in \cJ} I_j$ is an injective envelope with $(\prod_{j \in \cJ} I_j) / \im\,F \cong \prod_{j \in \cJ} (I_j / \im\,f_j)$. Hence if $N_j$ realizes $\Omega^{-1}(M_j)$ for each $j \in \cJ$, then $\prod_{j \in \cJ} N_j$ realizes $\Omega^{-1}(\prod_{j \in \cJ} M_j)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Projectivity, surjectivity, and $\ker F = \prod_{j \in \cJ} \ker f_j$ follow directly from Lemma~\ref{lem:proj-inj}(1). Suppose $S \le \prod_{j \in \cJ} P_j$ satisfies $S + \ker F = \prod_{j \in \cJ} P_j$. For each subset $\cF \subseteq \cJ$, set $K_{\cF} := \{q \in \ker F \mid q_j = 0 \text{ for all } j \notin \cF\}$. We show by induction on $|\cF|$ that $S + K_{\cF} = \prod_{j \in \cJ} P_j$ implies $S = \prod_{j \in \cJ} P_j$. The base case $\cF = \emptyset$ is immediate as $K_\emptyset = 0$. For $\cF = \cF' \sqcup \{j_0\}$, put $S' := S + K_{\cF'}$ and write $\sigma_{j_0} : P_{j_0} \to \prod_{j \in \cJ} P_j$ for the coordinate inclusion. Given $p \in P_{j_0}$, write $\sigma_{j_0}(p) = a + b$ with $a \in S$ and $b \in K_{\cF}$, and let $b' \in K_{\cF'}$ agree with~$b$ away from~$j_0$ with $b'_{j_0} = 0$. Then $\sigma_{j_0}(p - b_{j_0}) = a + b' \in S'$, so $p = (p - b_{j_0}) + b_{j_0} \in \sigma_{j_0}^{-1}(S') + \ker f_{j_0}$. By superfluousness of $\ker f_{j_0}$, $\sigma_{j_0}(P_{j_0}) \subseteq S'$, whence every $b \in K_{\cF}$ lies in $K_{\cF'} + \sigma_{j_0}(P_{j_0}) \subseteq S'$. Thus $S' = S + K_{\cF} = \prod_{j \in \cJ} P_j$, and the induction hypothesis gives $S = \prod_{j \in \cJ} P_j$. Taking $\cF = \cJ$ shows that~$F$ is a projective cover (\leandecl{isProjectiveCover\lu{}pi}{452}), yielding~(1).
+
+(2) Injectivity of $\prod_{j \in \cJ} I_j$ and of~$F$, together with the coordinatewise quotient isomorphism, follow from Lemma~\ref{lem:proj-inj}(2). Let $S \le \prod_{j \in \cJ} I_j$ satisfy $S \cap \im\,F = 0$. For $\cF \subseteq \cJ$, set $R_{\cF} := \{w \in \prod_{j \in \cJ} I_j \mid w_j \in \im\,f_j \text{ for all } j \notin \cF\}$. We prove $S \cap R_{\cF} = 0$ by induction on~$|\cF|$. When $\cF = \emptyset$, $R_\emptyset = \im\,F$. For $\cF = \cF' \sqcup \{j_0\}$ with $S \cap R_{\cF'} = 0$, set $S' := S \cap R_{\cF}$ and denote by $\pi_{j_0} : \prod_{j \in \cJ} I_j \to I_{j_0}$ the $j_0$-th projection. If $w \in S'$ satisfies $w_{j_0} \in \im\,f_{j_0}$, then $w \in S \cap R_{\cF'} = 0$ and so $w_{j_0} = 0$; thus $\pi_{j_0}(S') \cap \im\,f_{j_0} = 0$. By essentiality of $\im\,f_{j_0}$, $\pi_{j_0}(S') = 0$, so every $w \in S'$ satisfies $w_{j_0} = 0 \in \im\,f_{j_0}$ and hence lies in $S \cap R_{\cF'} = 0$. Setting $\cF = \cJ$ yields $S = 0$, establishing~\leandecl{isInjectiveEnvelope\lu{}pi}{568} and~(2).
+\end{proof}
+
+\subsection{Basic split radical-square-zero quiver algebras}
+Let $Q = (V, E, s, t)$ be a finite quiver (\leandecl{FinQuiv}{678}), where $V$ and~$E$ are finite sets and $s, t : E \to V$ assign to each arrow $e \in E$ its source $s(e)$ and target $t(e)$. For $u, v, w \in V$, set
+\[
+  \Eout(u) := \{e \in E \mid s(e) = u\}, \qquad \Ein(v) := \{e \in E \mid t(e) = v\},
+\]
+and define the adjacency multiplicities $M_{u, w} := |\{e \in E \mid s(e) = u,\; t(e) = w\}|$ (\leandecl{RSZ.\allowbreak{}arrCount}{1695}).
+
+Given any field~$K$, the \emph{radical-square-zero path algebra} $A_K(Q) := K^V \times K^E$ (\leandecl{RSZ}{702}) carries coordinatewise $K$-vector-space operations and multiplication
+\begin{equation}\label{eq:rsz-mul}
+  (x, f) \cdot (y, g) := \bigl((x_v y_v)_{v \in V},\; (x_{t(e)} g_e + f_e y_{s(e)})_{e \in E}\bigr).
+\end{equation}
+Direct verification shows that $A_K(Q)$ is an associative unital $K$-algebra (\leandecl{RSZ.\allowbreak{}instRing}{714}, \leandecl{RSZ.\allowbreak{}instAlgebra}{764}) of $K$-dimension $\dim_K A_K(Q) = |V| + |E|$ (\leandecl{RSZ.\allowbreak{}finrank\lu{}eq}{793}), with identity $1 = ((1)_{v \in V}, 0)$ and central scalar embedding $c \mapsto ((c)_{v \in V}, 0)$. On the standard $K$-basis formed by $\be_v := (\delta_v, 0)$ ($v \in V$) and $\balpha_e := (0, \delta_e)$ ($e \in E$), multiplication satisfies
+\[
+  \be_u \be_v = \delta_{u, v} \be_v, \qquad \be_{t(e)} \balpha_e = \balpha_e = \balpha_e \be_{s(e)}, \qquad \balpha_e \balpha_{e'} = 0,
+\]
+with all other basis products vanishing. Thus $1 = \sum_{v \in V} \be_v$ is a decomposition into pairwise orthogonal primitive idempotents, the arrow ideal $J := \{0\} \times K^E = \Span_K\{\balpha_e \mid e \in E\}$ satisfies $J^2 = 0$ and $A_K(Q) / J \cong K^V$ (so $J$ is the Jacobson radical and $A_K(Q)$ is basic and split), and $A_K(Q)$ is connected (has no nontrivial central idempotents) whenever the underlying undirected graph of~$Q$ is connected.
+
+We use three explicit families of left $A_K(Q)$-modules:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{Simple and semisimple modules} (\leandecl{RSZ.\allowbreak{}Simp}{800}, \leandecl{RSZ.\allowbreak{}SS}{836}). For $v \in V$, let $S_v := K$ with action $(x, f) \cdot c := x_v c$, so $\dim_K S_v = 1$. For any multiplicity vector $m : V \to \N$, put
+\[
+  S(m) := \bigoplus_{v \in V} S_v^{\oplus m(v)}, \qquad \dim_K S(m) = \sum_{v \in V} m(v),
+\]
+formalized as the finite product over $\Sigma_{v : V}\,\mathrm{Fin}(m(v))$ (\leandecl{RSZ.\allowbreak{}vectorDimension\lu{}ss}{847}).
+\item \emph{Indecomposable projectives} (\leandecl{RSZ.\allowbreak{}Proj}{891}). For $u \in V$, set $P_u := K \times K^{\Eout(u)}$ with action
+\[
+  (x, f) \cdot (c, d) := \bigl(x_u c,\; (x_{t(e)} d_e + f_e c)_{e \in \Eout(u)}\bigr),
+\]
+identifying $P_u$ with $A_K(Q)\be_u$, of dimension $1 + |\Eout(u)|$ and radical $\rad\,P_u := \{0\} \times K^{\Eout(u)}$.
+\item \emph{Indecomposable injectives} (\leandecl{RSZ.\allowbreak{}Inj}{1053}). For $v \in V$, set $I_v := K \times K^{\Ein(v)}$ with action
+\[
+  (x, f) \cdot (c, d) := \Bigl(x_v c + \sum_{e \in \Ein(v)} f_e d_e,\; (x_{s(e)} d_e)_{e \in \Ein(v)}\Bigr),
+\]
+of dimension $1 + |\Ein(v)|$ and socle $\soc\,I_v := K \times \{0\}$. Associativity holds because for $a = (x, f)$ and $b = (y, h)$ in $A_K(Q)$, the identity $t(e) = v$ for $e \in \Ein(v)$ gives
+\[
+  x_v y_v c + \sum_{e \in \Ein(v)} (x_{t(e)} h_e + f_e y_{s(e)}) d_e
+  = x_v \Bigl(y_v c + \sum_{e \in \Ein(v)} h_e d_e\Bigr) + \sum_{e \in \Ein(v)} f_e (y_{s(e)} d_e).
+\]
+\end{enumerate}
+
+\begin{lemma}[Decompositions; \leandecl{RSZ.\allowbreak{}regEquivProj}{948} and \leandecl{RSZ.\allowbreak{}dualIsoInj}{1175}]\label{lem:decomp}
+Let $K$ be a field, let $Q = (V, E, s, t)$ be a finite quiver, and put $A = A_K(Q)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The map $A \to \prod_{u \in V} P_u$, $(x, f) \mapsto (x_u, (f_e)_{e \in \Eout(u)})_{u \in V}$, is a left $A$-module isomorphism. Each $P_u$ is projective, and for any finite family $(u_j)_{j \in \cJ}$ in~$V$, every submodule $N \le \prod_{j \in \cJ} P_{u_j}$ contained in $\prod_{j \in \cJ} \rad\,P_{u_j}$ is superfluous.
+\item The map $\Phi : D(A) \to \prod_{v \in V} I_v$, $\varphi \mapsto (\varphi(\be_v), (\varphi(\balpha_e))_{e \in \Ein(v)})_{v \in V}$, is a left $A$-module isomorphism. Each $I_v$ is injective, and for any family $(v_j)_{j \in \cJ}$ in~$V$, every submodule $R \le \prod_{j \in \cJ} I_{v_j}$ containing $\prod_{j \in \cJ} \soc\,I_{v_j}$ is essential.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $E = \bigsqcup_{u \in V} \Eout(u)$, the stated map is a bijection with inverse sending $((c_u, d_u))_{u \in V}$ to $((c_u)_{u \in V}, (d_{s(e), e})_{e \in E})$, and it commutes with the left $A$-action~\eqref{eq:rsz-mul}. Each $P_u$ is therefore a retract of ${}_A A$ and hence projective by Lemma~\ref{lem:proj-inj}(1) (\leandecl{RSZ.\allowbreak{}projective\lu{}proj}{959}). Suppose $N \le \prod_{j \in \cJ} \rad\,P_{u_j}$ and $S + N = \prod_{j \in \cJ} P_{u_j}$. Fix $j \in \cJ$, $e \in \Eout(u_j)$, and $c \in K$, and write the $j$-th standard generator $\sigma_j(1, 0) = z + n$ with $z \in S$ and $n \in N$. Because the first coordinate of $n_{j'}$ is~$0$ for all $j' \in \cJ$, the first coordinate of $z_{j'}$ is $\delta_{j', j}$. Acting by $c \balpha_e = (0, c \delta_e) \in A$ kills all radical coordinates and gives $(c \balpha_e) \cdot z = \sigma_j(0, c \delta_e) \in S$. As $\cJ$ and each $\Eout(u_j)$ are finite, these vectors span $\prod_{j \in \cJ} \rad\,P_{u_j}$, so $N \le \prod_{j \in \cJ} \rad\,P_{u_j} \le S$ and $S = S + N = \prod_{j \in \cJ} P_{u_j}$ (\leandecl{RSZ.\allowbreak{}superfluous\lu{}of\lu{}le\lu{}rad}{969}).
+
+(2) Since $\{\be_v \mid v \in V\} \sqcup \{\balpha_e \mid e \in E\}$ is a $K$-basis of~$A$ and $E = \bigsqcup_{v \in V} \Ein(v)$, the map~$\Phi$ is a $K$-linear bijection with inverse sending $((c_v, d_v))_{v \in V}$ to $(y, h) \mapsto \sum_{v \in V} y_v c_v + \sum_{e \in E} h_e d_{t(e), e}$. For $a = (x, f) \in A$ and $\varphi \in D(A)$, right multiplication satisfies
+\[
+  \be_v a = x_v \be_v + \sum_{e \in \Ein(v)} f_e \balpha_e, \qquad \balpha_e a = x_{s(e)} \balpha_e,
+\]
+so $(a \cdot \varphi)(\be_v) = x_v \varphi(\be_v) + \sum_{e \in \Ein(v)} f_e \varphi(\balpha_e)$ and $(a \cdot \varphi)(\balpha_e) = x_{s(e)} \varphi(\balpha_e)$, proving that $\Phi$ is $A$-linear. Each $I_v$ is thus a retract of $D(A)$ and hence injective by Lemma~\ref{lem:proj-inj}(2) (\leandecl{RSZ.\allowbreak{}injective\lu{}inj}{1261}). Finally, let $\prod_{j \in \cJ} \soc\,I_{v_j} \le R \le \prod_{j \in \cJ} I_{v_j}$ with $S \cap R = 0$, and let $w = ((c_j, d_j))_{j \in \cJ} \in S$. For any $j_0 \in \cJ$ and $e_0 \in \Ein(v_{j_0})$, the element $\balpha_{e_0} \cdot w \in S$ has vanishing second component in every factor, so $\balpha_{e_0} \cdot w \in \prod_{j \in \cJ} \soc\,I_{v_j} \le R$ and therefore $\balpha_{e_0} \cdot w \in S \cap R = 0$. Its first component in factor~$j_0$ equals $\sum_{e \in \Ein(v_{j_0})} \delta_{e_0, e} d_{j_0, e} = d_{j_0, e_0}$, forcing $d_{j_0, e_0} = 0$. Hence $d_j = 0$ for every $j \in \cJ$, so $w \in \prod_{j \in \cJ} \soc\,I_{v_j} \le R$ and thus $w \in S \cap R = 0$ (\leandecl{RSZ.\allowbreak{}essential\lu{}of\lu{}soc\lu{}le}{1279}).
+\end{proof}
+
+\begin{proposition}[Syzygy and cosyzygy calculus for $A_K(Q)$; see \leandecl{RSZ.\allowbreak{}isSyzygy\lu{}one\lu{}ss}{1703}, \leandecl{RSZ.\allowbreak{}isCosyzygy\lu{}one\lu{}ss}{1719}, \leandecl{RSZ.\allowbreak{}isSyzygy\lu{}one\lu{}dual}{1639}, and \leandecl{RSZ.\allowbreak{}isCosyzygy\lu{}one\lu{}reg}{1667}]\label{prop:calc}
+Let $K$ be a field, let $Q = (V, E, s, t)$ be a finite quiver with adjacency matrix $M_{u, w} = |\{e \in E \mid s(e) = u,\; t(e) = w\}|$, and put $A = A_K(Q)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(Semisimple syzygy.)} Every $m : V \to \N$ satisfies $\Omega^1(S(m)) \cong S(m')$ with multiplicities $m'(w) = \sum_{u \in V} m(u) M_{u, w}$.
+\item \textup{(Semisimple cosyzygy.)} For every $m : V \to \N$, $\Omega^{-1}(S(m)) \cong S(m'')$ with $m''(u) = \sum_{v \in V} m(v) M_{u, v}$.
+\item \textup{(First syzygy of $I_v$ and $D(A)$.)} For each $v \in V$, $\Omega^1(I_v) \cong S(\mu_v)$, where
+\begin{equation}\label{eq:mu}
+  \mu_v(w) := \begin{cases}
+    M_{v, w}, & \text{if } \Ein(v) = \emptyset, \\[3pt]
+    \displaystyle\sum_{e \in \Ein(v)} M_{s(e), w} - \delta_{v, w}, & \text{if } \Ein(v) \ne \emptyset,
+  \end{cases}
+\end{equation}
+and consequently $\Omega^1(D(A)) \cong S\bigl(w \mapsto \sum_{v \in V} \mu_v(w)\bigr)$.
+\item \textup{(First cosyzygy of $P_u$ and $A$.)} For each $u \in V$, $\Omega^{-1}(P_u) \cong S(\nu_u)$, where
+\begin{equation}\label{eq:nu}
+  \nu_u(w) := \begin{cases}
+    M_{w, u}, & \text{if } \Eout(u) = \emptyset, \\[3pt]
+    \displaystyle\sum_{e \in \Eout(u)} M_{w, t(e)} - \delta_{u, w}, & \text{if } \Eout(u) \ne \emptyset,
+  \end{cases}
+\end{equation}
+and consequently $\Omega^{-1}(A) \cong S\bigl(w \mapsto \sum_{u \in V} \nu_u(w)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Observe first that any two finite families $(w_a)_{a \in \cA}$ and $(w'_b)_{b \in \cB}$ of vertices with equal fiber cardinalities $|\{a \in \cA \mid w_a = v\}| = |\{b \in \cB \mid w'_b = v\}|$ for all $v \in V$ admit a vertex-preserving bijection $\cA \xrightarrow{\sim} \cB$ and hence an $A$-linear isomorphism $\prod_{a \in \cA} S_{w_a} \cong \prod_{b \in \cB} S_{w'_b}$ (\leandecl{RSZ.\allowbreak{}famIsoOfCard}{851}, \leandecl{RSZ.\allowbreak{}famToSSIso}{878}).
+
+(1) For $u \in V$, the projection $f_u : P_u \to S_u$, $(c, d) \mapsto c$, is $A$-linear and surjective with superfluous kernel $\ker f_u = \rad\,P_u$ by Lemma~\ref{lem:decomp}(1) (\leandecl{RSZ.\allowbreak{}isSyzygy\lu{}one\lu{}simp}{1305}). Since $(x, h) \cdot (0, d) = (0, (x_{t(e)} d_e)_{e \in \Eout(u)})$, we have $\ker f_u \cong \prod_{e \in \Eout(u)} S_{t(e)} \cong S(w \mapsto M_{u, w})$. Taking the finite product over $\bigsqcup_{u \in V} \{1, \dots, m(u)\}$ and applying Lemma~\ref{lem:pi}(1) yields $\Omega^1(S(m)) \cong S(m')$.
+
+(2) For $v \in V$, the inclusion $\iota_v : S_v \to I_v$, $c \mapsto (c, 0)$, is $A$-linear and injective with essential image $\im\,\iota_v = \soc\,I_v$ by Lemma~\ref{lem:decomp}(2) (\leandecl{RSZ.\allowbreak{}isCosyzygy\lu{}one\lu{}simp}{1357}). The projection $\pi_v : I_v \to \prod_{e \in \Ein(v)} S_{s(e)}$, $(c, d) \mapsto (d_e)_{e \in \Ein(v)}$, is $A$-linear and surjective with kernel $\im\,\iota_v$, giving $I_v / \im\,\iota_v \cong \prod_{e \in \Ein(v)} S_{s(e)} \cong S(u \mapsto M_{u, v})$. Lemma~\ref{lem:pi}(2) gives $\Omega^{-1}(S(m)) \cong S(m'')$.
+
+(3) If $\Ein(v) = \emptyset$, then $I_v \cong S_v$, so $\Omega^1(I_v) \cong \Omega^1(S_v) \cong S(w \mapsto M_{v, w})$ by~(1) (\leandecl{RSZ.\allowbreak{}isSyzygy\lu{}one\lu{}inj\lu{}empty}{1415}). Now suppose $\Ein(v) \ne \emptyset$ and fix an arrow $e_0 \in \Ein(v)$ (\leandecl{RSZ.\allowbreak{}isSyzygy\lu{}one\lu{}inj\lu{}nonempty}{1437}). Every $e \in \Ein(v)$ lies in $\Eout(s(e))$, so we may define
+\[
+  f : \prod_{e \in \Ein(v)} P_{s(e)} \longrightarrow I_v, \qquad
+  f\bigl(((c_e, d_e))_{e \in \Ein(v)}\bigr) := \Bigl(\sum_{e \in \Ein(v)} d_{e, e},\; (c_e)_{e \in \Ein(v)}\Bigr).
+\]
+For $(x, h) \in A$, the identity $t(e) = v$ on $\Ein(v)$ shows that the first coordinate of $f((x, h) \cdot q)$ equals $\sum_{e \in \Ein(v)} (x_{t(e)} d_{e, e} + h_e c_e) = x_v \sum_{e \in \Ein(v)} d_{e, e} + \sum_{e \in \Ein(v)} h_e c_e$, while the second is $(x_{s(e)} c_e)_{e \in \Ein(v)}$; thus $f$ is $A$-linear. It is surjective because any $(c, \gamma) \in I_v$ lifts to~$q$ with $c_e := \gamma_e$ and $d_{e, e'} := c$ for $(e, e') = (e_0, e_0)$ and~$0$ otherwise. Moreover, $\ker f = \{((0, d_e))_e \mid \sum_{e \in \Ein(v)} d_{e, e} = 0\} \le \prod_{e \in \Ein(v)} \rad\,P_{s(e)}$, so $f$ is a projective cover by Lemmas~\ref{lem:proj-inj}(1) and~\ref{lem:decomp}(1). Setting
+\[
+  \cI_v := \bigl\{(e, e') \mid e \in \Ein(v),\; e' \in \Eout(s(e)),\; (e, e') \ne (e_0, e_0)\bigr\},
+\]
+coordinate projection yields an $A$-linear isomorphism $\ker f \xrightarrow{\sim} \prod_{(e, e') \in \cI_v} S_{t(e')}$, with inverse recovering $d_{e_0, e_0} := -\sum_{e \in \Ein(v) \setminus \{e_0\}} d_{e, e}$ (which is $A$-linear since $t(e) = v = t(e_0)$ for all $e \in \Ein(v)$). Counting fibers over $w \in V$ subtracts $\delta_{v, w}$ (for the omitted pair $(e_0, e_0)$ with $t(e_0) = v$) from $\sum_{e \in \Ein(v)} M_{s(e), w}$ (\leandecl{RSZ.\allowbreak{}card\lu{}syzInjIdx}{1734}), giving $\ker f \cong S(\mu_v)$. Combining $D(A) \cong \prod_{v \in V} I_v$ (Lemma~\ref{lem:decomp}(2)) with Lemma~\ref{lem:pi}(1) gives $\Omega^1(D(A))$.
+
+(4) If $\Eout(u) = \emptyset$, then $P_u \cong S_u$, so $\Omega^{-1}(P_u) \cong \Omega^{-1}(S_u) \cong S(w \mapsto M_{w, u})$ by~(2) (\leandecl{RSZ.\allowbreak{}isCosyzygy\lu{}one\lu{}proj\lu{}empty}{1534}). Now suppose $\Eout(u) \ne \emptyset$ and fix an arrow $e_0 \in \Eout(u)$ (\leandecl{RSZ.\allowbreak{}isCosyzygy\lu{}one\lu{}proj\lu{}nonempty}{1552}). Every $e \in \Eout(u)$ lies in $\Ein(t(e))$, so we may define
+\[
+  g : P_u \longrightarrow \prod_{e \in \Eout(u)} I_{t(e)}, \qquad
+  g(c, d) := \bigl(d_e,\; (\delta_{e', e}\,c)_{e' \in \Ein(t(e))}\bigr)_{e \in \Eout(u)}.
+\]
+For $(x, h) \in A$, the $e$-th component of $(x, h) \cdot g(c, d)$ has first entry $x_{t(e)} d_e + h_e c$ and second entry $(x_{s(e')} \delta_{e', e} c)_{e'} = (\delta_{e', e} x_u c)_{e'}$ (since $s(e) = u$), matching $g((x, h) \cdot (c, d))$. If $g(c, d) = 0$, the $(e_0, e_0)$ entry yields $c = 0$ and the first entries yield $d = 0$, so $g$ is injective; since $\im\,g$ contains $\prod_{e \in \Eout(u)} \soc\,I_{t(e)}$ via $g(0, d) = ((d_e, 0))_e$, $g$ is an injective envelope by Lemmas~\ref{lem:proj-inj}(2) and~\ref{lem:decomp}(2). Put
+\[
+  \cC_u := \bigl\{(e, e') \mid e \in \Eout(u),\; e' \in \Ein(t(e)),\; (e, e') \ne (e_0, e_0)\bigr\},
+\]
+and define $\pi : \prod_{e \in \Eout(u)} I_{t(e)} \to \prod_{(e, e') \in \cC_u} S_{s(e')}$ on $w = ((\gamma_e, \eta_e))_{e \in \Eout(u)}$ by $\pi(w)_{(e, e')} := \eta_{e, e'} - \delta_{e', e}\,\eta_{e_0, e_0}$. Whenever $e' = e \in \Eout(u)$ we have $s(e') = u = s(e_0)$, so $\pi$ is $A$-linear; it is surjective (lifting $\xi$ by setting $\gamma_e := 0$, $\eta_{e_0, e_0} := 0$, and $\eta_{e, e'} := \xi_{(e, e')}$ on~$\cC_u$), and $\ker \pi = \im\,g$ (any $w \in \ker \pi$ equals $g(\eta_{e_0, e_0}, (\gamma_e)_e)$). Counting fibers over $w \in V$ subtracts $\delta_{u, w}$ (for $(e_0, e_0)$, which has $s(e_0) = u$) from $\sum_{e \in \Eout(u)} M_{w, t(e)}$ (\leandecl{RSZ.\allowbreak{}card\lu{}cosyzProjIdx}{1792}), giving $\coker\,g \cong S(\nu_u)$. Combining $A \cong \prod_{u \in V} P_u$ (Lemma~\ref{lem:decomp}(1)) with Lemma~\ref{lem:pi}(2) gives $\Omega^{-1}(A)$.
+\end{proof}
+
+\section{Proofs of the Main Theorems and Remarks}\label{sec:proofs}
+
+\subsection{The five-dimensional algebra \texorpdfstring{$A_5(K)$}{A5(K)}: proof of Theorem~\ref{thm:A5} and Corollary~\ref{cor:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A5}]
+Let $K$ be any field, and define the connected quiver $Q_5 = (V_5, E_5, s, t)$ (\leandecl{quiv5}{1856}) with $V_5 = \{0, 1\}$, $E_5 = \{e_0, e_1, e_2\}$, and arrows
+\[
+  e_0 : 0 \to 0, \qquad e_1 : 1 \to 0, \qquad e_2 : 1 \to 0,
+\]
+so $s(e_0) = 0$, $s(e_1) = s(e_2) = 1$, and $t(e_0) = t(e_1) = t(e_2) = 0$. Set $A_5(K) := A_K(Q_5)$. Then $A_5(K)$ is a connected basic split radical-square-zero $K$-algebra of dimension $\dim_K A_5(K) = |V_5| + |E_5| = 2 + 3 = 5$, with adjacency matrix (\leandecl{arrCount\lu{}quiv5}{1866})
+\[
+  M = \begin{pmatrix} M_{0, 0} & M_{0, 1} \\ M_{1, 0} & M_{1, 1} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 2 & 0 \end{pmatrix}.
+\]
+Its indecomposable projectives $P_0, P_1$ have dimensions $2, 3$ ($\rad\,P_0 \cong S_0$, $\rad\,P_1 \cong S_0^{\oplus 2}$), and its indecomposable injectives $I_0, I_1$ have dimensions $4, 1$ ($\soc\,I_0 \cong S_0$, $I_0 / \soc\,I_0 \cong S_0 \oplus S_1^{\oplus 2}$, and $I_1 \cong S_1$).
+
+\emph{Syzygies of $D(A_5(K))$} (\leandecl{quiv5\lu{}isSyzygy\lu{}dual}{1875}). We have $\Ein(0) = \{e_0, e_1, e_2\} \ne \emptyset$ (with sources $0, 1, 1$) and $\Ein(1) = \emptyset$. By~\eqref{eq:mu} in Proposition~\ref{prop:calc}(3):
+\begin{itemize}[leftmargin=1.8em]
+\item for $v = 0$: $\mu_0(0) = (M_{0, 0} + M_{1, 0} + M_{1, 0}) - 1 = (1 + 2 + 2) - 1 = 4$ and $\mu_0(1) = (0 + 0 + 0) - 0 = 0$, so $\Omega^1(I_0) \cong S_0^{\oplus 4}$ via the projective cover $P_0 \oplus P_1^{\oplus 2} \twoheadrightarrow I_0$ (dimensions $8 \to 4$);
+\item for $v = 1$: since $\Ein(1) = \emptyset$, $\mu_1(0) = M_{1, 0} = 2$ and $\mu_1(1) = M_{1, 1} = 0$, so $\Omega^1(I_1) \cong S_0^{\oplus 2}$ via the projective cover $P_1 \twoheadrightarrow I_1$ (dimensions $3 \to 1$).
+\end{itemize}
+Summing yields $\Omega^1(D(A_5(K))) \cong S(6, 0) = S_0^{\oplus 6}$, of $K$-dimension~$6$. Applying Proposition~\ref{prop:calc}(1) to $m = (6, 0)$ gives $m' = (6 \cdot 1 + 0 \cdot 2,\; 6 \cdot 0 + 0 \cdot 0) = (6, 0)$, so $\Omega^1(S(6, 0)) \cong S(6, 0)$. By induction, $U := S(6, 0)$ realizes $\Omega^m(D(A_5(K)))$ for every $m \ge 1$, giving~(1).
+
+\emph{Cosyzygies of $A_5(K)$} (\leandecl{quiv5\lu{}isCosyzygy\lu{}one}{1921}, \leandecl{quiv5\lu{}isCosyzygy\lu{}add}{1945}). Here $\Eout(0) = \{e_0\} \ne \emptyset$ and $\Eout(1) = \{e_1, e_2\} \ne \emptyset$, with all arrow targets equal to~$0$. By~\eqref{eq:nu} in Proposition~\ref{prop:calc}(4):
+\begin{itemize}[leftmargin=1.8em]
+\item for $u = 0$: $\nu_0(0) = M_{0, 0} - 1 = 0$ and $\nu_0(1) = M_{1, 0} - 0 = 2$, so $\Omega^{-1}(P_0) \cong S_1^{\oplus 2}$ via the injective envelope $P_0 \hookrightarrow I_0$ (dimensions $2 \to 4$);
+\item for $u = 1$: $\nu_1(0) = (M_{0, 0} + M_{0, 0}) - 0 = 2$ and $\nu_1(1) = (M_{1, 0} + M_{1, 0}) - 1 = 3$, so $\Omega^{-1}(P_1) \cong S_0^{\oplus 2} \oplus S_1^{\oplus 3}$ via the injective envelope $P_1 \hookrightarrow I_0^{\oplus 2}$ (dimensions $3 \to 8$).
+\end{itemize}
+Summing yields $\Omega^{-1}(A_5(K)) \cong S(2, 5) = S_0^{\oplus 2} \oplus S_1^{\oplus 5}$, of $K$-dimension $2 + 5 = 7$. Applying Proposition~\ref{prop:calc}(2) to $m = (2, 5)$ eliminates the five injective summands $S_1 \cong I_1$:
+\[
+  m''(0) = 2 M_{0, 0} + 5 M_{0, 1} = 2, \qquad m''(1) = 2 M_{1, 0} + 5 M_{1, 1} = 4,
+\]
+so $\Omega^{-2}(A_5(K)) \cong S(2, 4) = S_0^{\oplus 2} \oplus S_1^{\oplus 4}$, of $K$-dimension $2 + 4 = 6$. Applying Proposition~\ref{prop:calc}(2) again to $(2, 4)$ gives $(2 \cdot 1 + 4 \cdot 0,\; 2 \cdot 2 + 4 \cdot 0) = (2, 4)$, so $S(2, 4)$ realizes $\Omega^{-(1+k)}(A_5(K))$ for every $k \ge 1$, proving~(2).
+
+Finally, for any $k \ge 1$ and any realizations $P$ of $\Omega^{-1}(A_5(K))$ and $Q$ of $\Omega^{-(1+k)}(A_5(K))$, Lemma~\ref{lem:unique}(2)--(3) gives $\dim_K P = 7$ and $\dim_K Q = 6$, whence $P \not\cong Q$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+Apply Theorem~\ref{thm:A5} to $K = \Q$ (lifted via \texttt{ULift.\{u\}} in universe~$u$), with $i = k = 1$ and $U = V = S(6, 0)$.
+\end{proof}
+
+\begin{remark}[Infinite family, sharp dimension~$5$, and opposite algebra]\label{rem:sharp}
+Replacing the two parallel arrows $1 \to 0$ in~$Q_5$ by $r \ge 1$ parallel arrows yields a $(3 + r)$-dimensional connected radical-square-zero algebra $A_{3+r}(K)$ with $\Omega^m(D(A_{3+r}(K))) \cong S_0^{\oplus r(r+1)}$ (dimension $r^2 + r$) for all $m \ge 1$, $\Omega^{-1}(A_{3+r}(K)) \cong S_0^{\oplus r} \oplus S_1^{\oplus (r^2 + r - 1)}$ (dimension $r^2 + 2r - 1$), and $\Omega^{-m}(A_{3+r}(K)) \cong S_0^{\oplus r} \oplus S_1^{\oplus r^2}$ (dimension $r^2 + r$) for all $m \ge 2$. The transient dimension excess $r - 1$ vanishes at $r = 1$ ($\dim_K A_4(K) = 4$, where $\dim_K \Omega^m(D(A_4)) = 2 = \dim_K \Omega^{-m}(A_4)$ for all $m \ge 1$) and is strictly positive for all $r \ge 2$. In fact, $\dim_K A = 5$ is strictly minimal over every field~$K$: direct case analysis shows that no algebra with $\dim_K A \le 4$ violates \ref{q:1}, \ref{q:2}, or~\ref{q:3} (every such algebra is semisimple or Frobenius, hereditary of global dimension~$1$, isomorphic to $A_4(K)$ or $A_4(K)^{\op}$, a direct product of lower-dimensional factors of these forms, or a non-Frobenius local algebra of dimension $3$ or~$4$ whose syzygy dimensions $\dim_K \Omega^m(D(A))$ grow strictly with~$m$). Passing to $A_5(K)^{\op}$ reverses the two sequences via $K$-duality, showing that the converse implication from $\Omega^{-i}(A) \cong \Omega^{-(i+k)}(A)$ to $\Omega^i(D(A)) \cong \Omega^{i+k}(D(A))$ likewise fails for every $k \ge 1$.
+\end{remark}
+
+\subsection{The six-dimensional algebra \texorpdfstring{$A_6(K)$}{A6(K)}: proof of Theorem~\ref{thm:A6}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A6}]
+Let $K$ be any field, and define the connected quiver $Q_6 = (V_6, E_6, s, t)$ (\leandecl{quiv6}{1973}) with $V_6 = \{0, 1, 2\}$, $E_6 = \{e_0, e_1, e_2\}$, and arrows
+\[
+  e_0 : 2 \to 0, \qquad e_1 : 2 \to 1, \qquad e_2 : 2 \to 2,
+\]
+so $s(e_v) = 2$ and $t(e_v) = v$ for each $v \in \{0, 1, 2\}$. Put $A_6(K) := A_K(Q_6)$. Then $A_6(K)$ is a connected basic split radical-square-zero $K$-algebra of dimension $\dim_K A_6(K) = 3 + 3 = 6$ and adjacency matrix (\leandecl{arrCount\lu{}quiv6}{1983})
+\[
+  M = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{pmatrix}, \qquad M_{u, w} = \delta_{u, 2}.
+\]
+Here $P_0 \cong S_0$ and $P_1 \cong S_1$ are simple projective of dimension~$1$, $P_2$ has dimension~$4$ with $\rad\,P_2 \cong S_0 \oplus S_1 \oplus S_2$, and each $I_v$ ($v \in \{0, 1, 2\}$) has dimension~$2$ with $\soc\,I_v \cong S_v$ and $I_v / \soc\,I_v \cong S_2$.
+
+\emph{Syzygies of $D(A_6(K))$} (\leandecl{quiv6\lu{}isSyzygy\lu{}dual}{1991}). For every $v \in \{0, 1, 2\}$, $\Ein(v) = \{e_v\}$ with $s(e_v) = 2$, so~\eqref{eq:mu} in Proposition~\ref{prop:calc}(3) yields $\mu_v(w) = M_{2, w} - \delta_{v, w} = 1 - \delta_{v, w}$, namely $\Omega^1(I_0) \cong S_1 \oplus S_2$, $\Omega^1(I_1) \cong S_0 \oplus S_2$, and $\Omega^1(I_2) \cong S_0 \oplus S_1$. Summing over $v \in \{0, 1, 2\}$ gives $\Omega^1(D(A_6(K))) \cong S(2, 2, 2) = S_0^{\oplus 2} \oplus S_1^{\oplus 2} \oplus S_2^{\oplus 2}$ of dimension~$6$. Applying Proposition~\ref{prop:calc}(1) to $m = (2, 2, 2)$ yields $m'(w) = 2 \cdot 0 + 2 \cdot 0 + 2 \cdot 1 = 2$ for every $w \in \{0, 1, 2\}$, so $\Omega^1(S(2, 2, 2)) \cong S(2, 2, 2)$ and hence $S(2, 2, 2)$ realizes $\Omega^i(D(A_6(K)))$ for all $i \ge 1$.
+
+\emph{Cosyzygies of $A_6(K)$} (\leandecl{quiv6\lu{}isCosyzygy\lu{}reg}{2024}). Here $\Eout(0) = \Eout(1) = \emptyset$ and $\Eout(2) = \{e_0, e_1, e_2\}$. By~\eqref{eq:nu} in Proposition~\ref{prop:calc}(4), we have $\nu_u(w) = M_{w, u} = \delta_{w, 2}$ for $u \in \{0, 1\}$ (so $\Omega^{-1}(P_0) \cong \Omega^{-1}(P_1) \cong S_2$) and $\nu_2(w) = (M_{w, 0} + M_{w, 1} + M_{w, 2}) - \delta_{2, w} = 2 \delta_{w, 2}$ (so $\Omega^{-1}(P_2) \cong S_2^{\oplus 2}$ via $P_2 \hookrightarrow I_0 \oplus I_1 \oplus I_2$, dimensions $4 \to 6$). Summing over $u \in \{0, 1, 2\}$ yields $\Omega^{-1}(A_6(K)) \cong S(0, 0, 4) = S_2^{\oplus 4}$ of dimension~$4$. By Proposition~\ref{prop:calc}(2), $m = (0, 0, 4)$ maps to $m''(u) = 4 M_{u, 2} = 4 \delta_{u, 2}$, so $\Omega^{-1}(S(0, 0, 4)) \cong S(0, 0, 4)$ and $S(0, 0, 4)$ realizes $\Omega^{-i}(A_6(K))$ for all $i \ge 1$.
+
+For every $i \ge 1$ and any realizations $U$ of $\Omega^i(D(A_6(K)))$ and $P$ of $\Omega^{-i}(A_6(K))$, Lemma~\ref{lem:unique} yields $\dim_K U = 6$ and $\dim_K P = 4$, so $\dim_K P \ne \dim_K U$.
+\end{proof}
+
+\begin{remark}[Unbounded stationary dimension ratios]\label{rem:ratio}
+Replacing the two sink vertices $\{0, 1\}$ in~$Q_6$ by $r \ge 2$ sink vertices $\{0, \dots, r - 1\}$ with arrows $r \to 0, \dots, r \to r - 1$ and a single loop $r \to r$ yields a $(2r + 2)$-dimensional connected basic split radical-square-zero algebra~$B_{2r+2}(K)$ for which both sequences are stationary from $i = 1$ onward, with $\dim_K \Omega^i(D(B_{2r+2}(K))) = r(r + 1)$ and $\dim_K \Omega^{-i}(B_{2r+2}(K)) = 2r$ for all $i \ge 1$. Hence the ratio $\dim_K \Omega^i(D(A)) / \dim_K \Omega^{-i}(A) = (r + 1) / 2$ (and, via $B_{2r+2}(K)^{\op}$, its reciprocal $2 / (r + 1)$) can be arbitrarily large.
+\end{remark}
+
+\section{Formal Verification in \texorpdfstring{Lean~4}{Lean 4}}\label{sec:lean}
+
+All definitions, homological lemmas, the radical-square-zero quiver calculus, and Theorems~\ref{thm:A5}--\ref{thm:A6} (with Corollary~\ref{cor:main}) are completely formalized and verified across arbitrary universe levels (\texttt{universe u}) in Lean~4 in \texttt{Mathoverflow312311.lean} (2,225~lines, 105~top-level declarations) over eighteen imports from Mathlib~\cite{Mathlib20}, paired with the statement module \texttt{Challenge.lean} (147~lines) and checked with \texttt{comparator}. The formalization uses zero \texttt{sorry} placeholders, zero \texttt{decide} or \texttt{native\_decide} calls, zero \texttt{maxHeartbeats} overrides, and zero custom axioms; every exported theorem depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:public} lists all ten public declarations in namespace \texttt{Mathoverflow312311}, and Table~\ref{tab:sections} summarizes the section structure of \texttt{Mathoverflow312311.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Public declarations in \texttt{Mathoverflow312311.lean} (namespace \texttt{Mathoverflow312311}).}\label{tab:public}
+\footnotesize
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Lean~4 declaration & Line & Mathematical role \\
+\midrule
+\texttt{dualAction} & 68 & Left $A$-action~\eqref{eq:dual-action} on $\Hom_K(A, K)$ \\
+\texttt{regularDual} & 80 & Regular dual $D(A)$ in \texttt{ModuleCat.\{u\} A} \\
+\texttt{IsProjectiveCover} & 86 & Projective cover with superfluous kernel \\
+\texttt{IsInjectiveEnvelope} & 93 & Injective envelope with essential image \\
+\texttt{IsSyzygy} & 99 & Inductive $i$-th syzygy relation $\Omega^i(M)$ \\
+\texttt{IsCosyzygy} & 108 & Inductive $i$-th cosyzygy relation $\Omega^{-i}(M)$ \\
+\texttt{vectorDimension} & 116 & Restricted-scalar $K$-dimension $\dim_K M$ \\
+\texttt{counterexample\_all\_periods} & 2097 & Theorem~\ref{thm:A5} ($A_5(K)$, refuting \ref{q:1} and~\ref{q:3}) \\
+\texttt{counterexample\_dimension\_all\_indices} & 2143 & Theorem~\ref{thm:A6} ($A_6(K)$, refuting \ref{q:2} for all $i \ge 1$) \\
+\texttt{not\_mathoverflow\_312311} & 2185 & Corollary~\ref{cor:main} (disproof of~\cite{Mar18}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Section inventory of \texttt{Mathoverflow312311.lean} (2,225~lines, 105~declarations).}\label{tab:sections}
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Lines & Count & Decls & Contents \\
+\midrule
+65--121 & 57 & 7 & Public homological definitions in \texttt{ModuleCat.\{u\} A} \\
+122--672 & 551 & 23 & Projectivity, injectivity of $D(A)$, uniqueness, finite products \\
+673--1851 & 1,179 & 58 & Radical-square-zero quiver algebra $A_K(Q)$ and one-step calculus \\
+1852--1969 & 118 & 8 & Five-dimensional algebra $A_5(K)$ (all periods $k \ge 1$) \\
+1970--2086 & 117 & 6 & Six-dimensional algebra $A_6(K)$ (all indices $i \ge 1$) \\
+2087--2225 & 139 & 3 & Exported universe-polymorphic theorems and axiom checks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AB69}
+M.~Auslander and M.~Bridger, \emph{Stable module theory}, Mem. Amer. Math. Soc., No.~94, Amer. Math. Soc., Providence, RI, 1969, \texttt{doi:10.1090/memo/0094}.
+
+\bibitem{ARS95}
+M.~Auslander, I.~Reiten, and S.~O. Smal\o{}, \emph{Representation theory of Artin algebras}, Cambridge Stud. Adv. Math., vol.~36, Cambridge Univ. Press, Cambridge, 1995, \texttt{doi:10.1017/\allowbreak CBO9780511623608}.
+
+\bibitem{Bas60}
+H.~Bass, \emph{Finitistic dimension and a homological generalization of semi-primary rings}, Trans. Amer. Math. Soc. \textbf{95} (1960), no.~3, 466--488, \texttt{doi:10.1090/\allowbreak S0002-9947-1960-0157984-8}.
+
+\bibitem{Bas63}
+H.~Bass, \emph{On the ubiquity of Gorenstein rings}, Math. Z. \textbf{82} (1963), no.~1, 8--28, \texttt{doi:10.1007/BF01112819}.
+
+\bibitem{BR07}
+A.~Beligiannis and I.~Reiten, \emph{Homological and homotopical aspects of torsion theories}, Mem. Amer. Math. Soc. \textbf{188} (2007), no.~883, \texttt{doi:10.1090/memo/0883}.
+
+\bibitem{Che08}
+X.-W. Chen, \emph{An Auslander-type result for Gorenstein-projective modules}, Adv. Math. \textbf{218} (2008), no.~6, 2043--2050, \texttt{doi:10.1016/j.aim.2008.04.004}.
+
+\bibitem{ES53}
+B.~Eckmann and A.~Sch\"opf, \emph{\"Uber injektive Moduln}, Arch. Math. \textbf{4} (1953), no.~2, 75--78, \texttt{doi:10.1007/\allowbreak BF01899665}.
+
+\bibitem{Mar18}
+Mare, \emph{Question on syzygies}, MathOverflow question~312311, October~8, 2018, \url{https://mathoverflow.net/questions/312311}.
+
+\bibitem{Mathlib20}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York, 2020, pp.~367--381, \texttt{doi:10.1145/3372885.3373824}.
+
+\bibitem{RZ20}
+C.~M. Ringel and P.~Zhang, \emph{Gorenstein-projective and semi-Gorenstein-projective modules}, Algebra Number Theory \textbf{14} (2020), no.~1, 1--36, \texttt{doi:10.2140/ant.2020.14.1}.
+
+\end{thebibliography}
+
+\end{document}

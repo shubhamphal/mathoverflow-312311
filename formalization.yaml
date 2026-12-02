@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Asymmetry Between Periodic Syzygies of the Dual and Cosyzygies of a Finite-Dimensional Algebra (MathOverflow 312311)"
+  description: >-
+    Unconditional, universe-polymorphic Lean 4 negative resolution of all three
+    questions of MathOverflow question 312311 (Mare, Question on syzygies,
+    October 8, 2018), with companion AMS LaTeX paper in
+    paper/mathoverflow_312311.tex. Develops a self-contained closed-form syzygy
+    and cosyzygy calculus for basic split radical-square-zero quiver algebras
+    over any field K in any universe u, constructs a 5-dimensional connected
+    algebra A_5(K) whose regular dual D(A_5(K)) has 6-dimensional stationary
+    syzygies for all m >= 1 while its first cosyzygy has dimension 7 and all
+    higher cosyzygies have dimension 6 (refuting cosyzygy periodicity for every
+    period k >= 1), and constructs a 6-dimensional connected algebra A_6(K) for
+    which both syzygies of D(A_6(K)) and cosyzygies of A_6(K) have period 1 for
+    every index i >= 1 yet have distinct dimensions 6 and 4.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.RT", "math.RA", "math.KT"]
+  msc2020: ["16G10", "16E05", "16G20", "18G10"]
+
+sources:
+  - title: "Asymmetry Between Periodic Syzygies of the Dual and Cosyzygies of a Finite-Dimensional Algebra"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_312311.tex"
+    relationship: "other"
+    note: "Original complete negative resolution of all three questions of MathOverflow 312311 over every field K via a closed-form radical-square-zero quiver syzygy and cosyzygy calculus and the explicit 5- and 6-dimensional connected algebras A_5(K) and A_6(K), formalized across arbitrary universes in Lean 4 with companion AMS LaTeX paper (paper/mathoverflow_312311.tex, paper/mathoverflow_312311.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Question on syzygies"
+    authors:
+      - "Mare"
+    id: "https://mathoverflow.net/questions/312311"
+    type: "online-post"
+    location: "MathOverflow question 312311 (asked October 8, 2018; edited October 8, 2018)"
+    relationship: "background"
+    note: "Poses the three open questions for a finite-dimensional algebra A over a field K and integers i, k >= 1 on whether an isomorphism between the i-th and (i+1)-th (or (i+k)-th) syzygies of D(A) implies an isomorphism between the i-th and (i+1)-th (or (i+k)-th) cosyzygies of A, and whether simultaneous period-1 stationarity forces equality of K-vector-space dimensions."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Representation Theory of Artin Algebras"
+    authors:
+      - "Maurice Auslander"
+      - "Idun Reiten"
+      - "Sverre O. Smalo"
+    type: "book"
+    location: "Cambridge Studies in Advanced Mathematics, Vol. 36, Cambridge University Press, Cambridge, 1995 (doi:10.1017/CBO9780511623608)"
+    relationship: "background"
+    note: "Standard reference for projective covers, injective envelopes, minimal resolutions, K-linear duality between cosyzygies of A and syzygies of D(A^op), radical-square-zero quiver algebras, and the Gorenstein symmetry conjecture."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Finitistic dimension and a homological generalization of semi-primary rings"
+    authors:
+      - "Hyman Bass"
+    type: "paper"
+    location: "Transactions of the American Mathematical Society 95 (1960), no. 3, 466-488 (doi:10.1090/S0002-9947-1960-0157984-8)"
+    relationship: "background"
+    note: "Introduces projective covers via superfluous kernels over semiperfect rings."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Uber injektive Moduln"
+    authors:
+      - "Beno Eckmann"
+      - "Andreas Schopf"
+    type: "paper"
+    location: "Archiv der Mathematik 4 (1953), no. 2, 75-78 (doi:10.1007/BF01899665)"
+    relationship: "background"
+    note: "Introduces injective envelopes via essential monomorphisms."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Gorenstein-projective and semi-Gorenstein-projective modules"
+    authors:
+      - "Claus Michael Ringel"
+      - "Pu Zhang"
+    type: "paper"
+    location: "Algebra & Number Theory 14 (2020), no. 1, 1-36 (doi:10.2140/ant.2020.14.1)"
+    relationship: "background"
+    note: "Studies left-right homological asymmetries related to Gorenstein and semi-Gorenstein modules over finite-dimensional algebras."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+environment:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  dependencies:
+    - name: "mathlib"
+      url: "https://github.com/leanprover-community/mathlib4"
+      revision: "v4.35.0-rc2"
+
+entry_points:
+  - module: "Challenge"
+    role: "statement"
+    note: "Concise, human-auditable statement module (147 lines) defining dualAction, regularDual, IsProjectiveCover, IsInjectiveEnvelope, IsSyzygy, IsCosyzygy, and vectorDimension and stating all three exported universe-polymorphic theorems."
+  - module: "Solution"
+    role: "main-theorem"
+    note: "Entry point re-exporting Mathoverflow312311 for mechanical verification against Challenge by lake comparator."
+  - module: "Mathoverflow312311"
+    role: "main-theorem"
+    note: "Complete self-contained universe-polymorphic formalization (2,225 lines) over eighteen Mathlib imports proving counterexample_all_periods, counterexample_dimension_all_indices, and not_mathoverflow_312311."
+
+assumptions:
+  sorry_count: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing homological counterexample construction, universe-polymorphic Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 60 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 312311 (Mare, October 8, 2018); formalized directly over eighteen Mathlib imports without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the radical-square-zero quiver syzygy and cosyzygy calculus and the counterexamples A_5(K) and A_6(K), wrote Mathoverflow312311.lean, and prepared paper/mathoverflow_312311.tex."
+
+fidelity:
+  divergences: >-
+    None. All modules are left A-modules in ModuleCat.{u} A for an arbitrary
+    universe u; regularDual equips Hom_K(A, K) with the standard left A-action
+    induced by right multiplication on A; IsProjectiveCover and
+    IsInjectiveEnvelope encode projective covers with superfluous kernels and
+    injective envelopes with essential images verbatim; IsSyzygy and IsCosyzygy
+    iterate kernels of projective covers and cokernels of injective envelopes;
+    and vectorDimension computes the K-vector-space finrank via restriction of
+    scalars along algebraMap K A. The three exported theorems refute all three
+    questions of MathOverflow 312311 over every field K and across every period
+    k >= 1 and every index i >= 1.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all three exported universe-polymorphic theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent computational verification of the radical-square-zero quiver syzygy/cosyzygy formulas and dimension-5 minimality, and programmatic declaration-level alignment and citation verification against paper/mathoverflow_312311.tex."
+
+alignment:
+  namespace: "Mathoverflow312311"
+  statements:
+    - source: "Corollary 1.2 (paper/mathoverflow_312311.tex); MathOverflow question 312311 (Mare, 2018)"
+      lean: "Mathoverflow312311.not_mathoverflow_312311"
+      module: "Mathoverflow312311"
+      status: "proved"
+      note: "Universe-polymorphic negative resolution of MathOverflow question 312311."
+    - source: "Theorem 1.1 (paper/mathoverflow_312311.tex); 5-dimensional counterexample A_5(K) for every field K and every period k >= 1"
+      lean: "Mathoverflow312311.counterexample_all_periods"
+      module: "Mathoverflow312311"
+      status: "proved"
+      note: "Constructs the 5-dimensional algebra A_5(K) over any field K : Type u whose regular dual has 6-dimensional stationary syzygies for all m >= 1 while its first cosyzygy has dimension 7 and all higher cosyzygies have dimension 6."
+    - source: "Theorem 1.3 (paper/mathoverflow_312311.tex); 6-dimensional counterexample A_6(K) to dimension equality for every field K and every index i >= 1"
+      lean: "Mathoverflow312311.counterexample_dimension_all_indices"
+      module: "Mathoverflow312311"
+      status: "proved"
+      note: "Constructs the 6-dimensional algebra A_6(K) over any field K : Type u whose regular-dual syzygies and regular cosyzygies both have period 1 for all i >= 1 with distinct K-dimensions 6 and 4."
+
+acknowledgements: "Built with Lean 4 and Mathlib by the mathlib community. Problem posed by Mare on MathOverflow (question 312311, October 8, 2018)."

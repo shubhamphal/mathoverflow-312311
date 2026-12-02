@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow312311.not_mathoverflow_312311",
+    "Mathoverflow312311.counterexample_all_periods",
+    "Mathoverflow312311.counterexample_dimension_all_indices"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
